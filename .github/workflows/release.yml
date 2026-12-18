@@ -1,0 +1,63 @@
+name: Release
+
+# Push a tag like v0.4.0 to build the extension zip and publish a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches the manifest version
+        run: |
+          MANIFEST_VERSION=$(jq -r .version extension/manifest.json)
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          echo "manifest=$MANIFEST_VERSION tag=$TAG_VERSION"
+          if [ "$MANIFEST_VERSION" != "$TAG_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match manifest version $MANIFEST_VERSION"
+            exit 1
+          fi
+
+      - name: Check the scripts parse
+        run: |
+          for f in extension/*.js; do node --check "$f"; done
+          jq empty extension/manifest.json
+          for n in 16 32 48 128; do test -f "extension/icons/icon$n.png" || { echo "::error::missing icon$n.png"; exit 1; }; done
+
+      - name: Build zip
+        run: |
+          mkdir -p dist
+          cd extension && zip -r "../dist/bot-tile-hider-${GITHUB_REF_NAME}.zip" . -x '.*'
+
+      - name: Release notes from CHANGELOG
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          awk -v v="$V" '$0 ~ "^## "v" " {f=1; next} /^## / {f=0} f' CHANGELOG.md > dist/notes.md
+          cat dist/notes.md
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/bot-tile-hider-${{ github.ref_name }}.zip
+          body_path: dist/notes.md
+
+      # Optional: upload to the Chrome Web Store automatically.
+      # 1. Publish the first version by hand in the developer dashboard.
+      # 2. Create OAuth credentials: https://github.com/fregante/chrome-webstore-upload-keys
+      # 3. Add repo secrets CWS_EXTENSION_ID, CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN
+      # 4. Uncomment the step below.
+      #
+      # - name: Upload to Chrome Web Store
+      #   run: >
+      #     npx chrome-webstore-upload-cli@3 upload --auto-publish
+      #     --source "dist/bot-tile-hider-${GITHUB_REF_NAME}.zip"
+      #     --extension-id "${{ secrets.CWS_EXTENSION_ID }}"
+      #     --client-id "${{ secrets.CWS_CLIENT_ID }}"
+      #     --client-secret "${{ secrets.CWS_CLIENT_SECRET }}"
+      #     --refresh-token "${{ secrets.CWS_REFRESH_TOKEN }}"
