@@ -38,13 +38,13 @@ PRIVATE BY DESIGN
 Not affiliated with, endorsed or sponsored by Google. Google Meet is a trademark of Google LLC.
 ```
 
-## Graphics (to prepare)
+## Graphics
 
 | Asset | Size | Status |
 |---|---|---|
 | Store icon | 128×128 PNG | `extension/icons/icon128.png` |
-| Screenshot (1 required, up to 5) | 1280×800 or 640×400 | To do: a Meet call with the bot button and popover open |
-| Small promo tile | 440×280 PNG | To do |
+| Screenshots (1 required, up to 5) | 1280×800 or 640×400, 24-bit PNG/JPEG, no alpha | `store/screenshots/1-bots-hidden.png`, `2-bot-button.png`, `3-settings.png` (upload in that order; personal details blurred) |
+| Small promo tile | 440×280 PNG | `store/promo-small-440x280.png` |
 
 ## Privacy practices tab
 
