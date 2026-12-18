@@ -196,8 +196,107 @@
     });
 
     botNames = names;
+    relayout();
     renderButton();
     renderPopover();
+  }
+
+  // ---------- relayout ----------
+  // Meet positions tiles absolutely for the full participant count, so hiding
+  // a bot tile leaves a hole. When bots are hidden from a plain grid, we lay
+  // the remaining tiles out again ourselves (CSS vars + data-bth-fit).
+  const FIT = "data-bth-fit";
+  const BOT_SLOT = "data-bth-bot-slot";
+  const GAP = 10, PAD = 8, RATIO = 16 / 9;
+  const fitted = new Set();
+  const watched = new WeakSet();
+  const resizeObs = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => schedule()) : null;
+
+  // The outermost wrapper of a tile that holds no other tile, plus its parent.
+  function slotOf(tile, tiles) {
+    let el = tile;
+    while (el.parentElement && el.parentElement !== document.body) {
+      const p = el.parentElement;
+      if (tiles.some((t) => t !== tile && p.contains(t))) return { slot: el, container: p };
+      el = p;
+    }
+    return null;
+  }
+
+  function clearFit(slot) {
+    slot.removeAttribute(FIT);
+    for (const v of ["--bth-x", "--bth-y", "--bth-w", "--bth-h"]) slot.style.removeProperty(v);
+    fitted.delete(slot);
+  }
+
+  // Best grid for n tiles of ratio RATIO inside w x h.
+  function grid(n, w, h) {
+    let best = null;
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols);
+      const cw = (w - GAP * (cols - 1)) / cols;
+      const ch = (h - GAP * (rows - 1)) / rows;
+      if (cw <= 0 || ch <= 0) continue;
+      const tw = Math.min(cw, ch * RATIO), th = tw / RATIO;
+      if (!best || tw * th > best.tw * best.th) best = { cols, rows, tw, th };
+    }
+    return best;
+  }
+
+  function relayout() {
+    const active = settings.enabled && settings.mode !== "dim" && !revealed;
+    const tiles = findTiles();
+    const groups = new Map(); // container -> { bots: [], shown: [] }
+    if (active) {
+      for (const tile of tiles) {
+        const s = slotOf(tile, tiles);
+        if (!s) continue;
+        if (!groups.has(s.container)) groups.set(s.container, { bots: [], shown: [] });
+        groups.get(s.container)[tile.hasAttribute(MARK) ? "bots" : "shown"].push(s.slot);
+      }
+    }
+
+    const keep = new Set();
+    const botSlots = new Set();
+    for (const [container, { bots, shown }] of groups) {
+      if (!bots.length || !shown.length) continue;
+      bots.forEach((b) => botSlots.add(b));
+      // Measure Meet's own layout, without our overrides.
+      shown.forEach(clearFit);
+      if (!shown.every((s) => getComputedStyle(s).position === "absolute")) continue;
+      const areas = shown.map((s) => s.offsetWidth * s.offsetHeight);
+      if (Math.min(...areas) <= 0 || Math.max(...areas) / Math.min(...areas) > 2) continue; // not a plain grid (e.g. a presentation)
+
+      const W = container.clientWidth - 2 * PAD, H = container.clientHeight - 2 * PAD;
+      const g = grid(shown.length, W, H);
+      if (!g) continue;
+      const op = shown[0].offsetParent || container;
+      const cr = container.getBoundingClientRect(), or = op.getBoundingClientRect();
+      const ox = cr.left - or.left + container.clientLeft + PAD;
+      const oy = cr.top - or.top + container.clientTop + PAD;
+      const gridH = g.rows * g.th + (g.rows - 1) * GAP;
+      const top0 = oy + (H - gridH) / 2;
+
+      shown.forEach((slot, i) => {
+        const row = Math.floor(i / g.cols), col = i % g.cols;
+        const inRow = row === g.rows - 1 ? shown.length - row * g.cols : g.cols;
+        const rowW = inRow * g.tw + (inRow - 1) * GAP;
+        const x = ox + (W - rowW) / 2 + col * (g.tw + GAP);
+        const y = top0 + row * (g.th + GAP);
+        slot.style.setProperty("--bth-x", Math.round(x) + "px");
+        slot.style.setProperty("--bth-y", Math.round(y) + "px");
+        slot.style.setProperty("--bth-w", Math.round(g.tw) + "px");
+        slot.style.setProperty("--bth-h", Math.round(g.th) + "px");
+        slot.setAttribute(FIT, "");
+        fitted.add(slot);
+        keep.add(slot);
+      });
+      if (resizeObs && !watched.has(container)) { resizeObs.observe(container); watched.add(container); }
+    }
+
+    for (const slot of [...fitted]) if (!keep.has(slot)) clearFit(slot);
+    document.querySelectorAll(`[${BOT_SLOT}]`).forEach((el) => { if (!botSlots.has(el)) el.removeAttribute(BOT_SLOT); });
+    botSlots.forEach((el) => el.setAttribute(BOT_SLOT, ""));
   }
 
   function schedule() {
@@ -450,7 +549,7 @@
   }
 
   document.addEventListener("click", () => { if (popoverOpen) setPopover(false); });
-  window.addEventListener("resize", () => { if (popoverOpen) positionPopover(); });
+  window.addEventListener("resize", () => { if (popoverOpen) positionPopover(); schedule(); });
 
   function toggleReveal() {
     revealed = !revealed;
@@ -490,7 +589,7 @@
 
   // Debugging from DevTools: __botTileHider.scan(), .findTiles(), .names
   window.__botTileHider = {
-    scan, findTiles, isBot, matchBot, textPieces, findBarAnchor,
+    scan, relayout, findTiles, isBot, matchBot, textPieces, findBarAnchor,
     version: VERSION,
     get names() { return botNames.slice(); },
     get settings() { return settings; }

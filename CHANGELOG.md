@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.2 · 2026-12-18
+- When bot tiles are hidden, the remaining tiles are laid out again to fill the space instead of keeping their old spots. Only in a plain grid; presentation layouts are left alone.
+
 ## 0.4.1 · 2026-12-18
 - Shortened the manifest description to 130 characters to meet the Chrome Web Store's 132-character limit.
 

@@ -1,6 +1,19 @@
 /* Applied only to tiles the content script has tagged as bots. */
-body.bth-on.bth-mode-hide:not(.bth-revealed) [data-bth-bot] {
+body.bth-on.bth-mode-hide:not(.bth-revealed) [data-bth-bot],
+body.bth-on.bth-mode-hide:not(.bth-revealed) [data-bth-bot-slot] {
   display: none !important;
+}
+
+/* Remaining tiles, laid out again by the content script once bots are hidden. */
+body.bth-on.bth-mode-hide:not(.bth-revealed) [data-bth-fit] {
+  position: absolute !important;
+  left: var(--bth-x) !important;
+  top: var(--bth-y) !important;
+  width: var(--bth-w) !important;
+  height: var(--bth-h) !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
 }
 
 body.bth-on.bth-mode-dim:not(.bth-revealed) [data-bth-bot] {
