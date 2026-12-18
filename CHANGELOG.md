@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1 · 2026-12-18
+- Shortened the manifest description to 130 characters to meet the Chrome Web Store's 132-character limit.
+
 ## 0.4.0 · 2026-12-18
 - Renamed to **Bot Tile Hider for Google Meet** for the Chrome Web Store, with a "not affiliated with Google" note.
 - Moved to its own repository, with a README, MIT licence, privacy policy, store listing text and a release workflow.

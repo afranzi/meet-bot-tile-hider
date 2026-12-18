@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Bot Tile Hider for Google Meet",
-  "version": "0.4.0",
-  "description": "Hides AI notetaker and transcript bot tiles in Google Meet on your screen, with a bot button showing who's recording. Not affiliated with Google.",
+  "version": "0.4.1",
+  "description": "Hides AI notetaker and transcript bot tiles in Google Meet, with a bot button showing who's recording. Not affiliated with Google.",
   "permissions": [
     "storage"
   ],
