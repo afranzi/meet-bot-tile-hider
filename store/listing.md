@@ -26,7 +26,7 @@ FEATURES
 • Hide or dim bot tiles
 • Bot button with a count in Meet's control bar
 • Popover listing each bot by name, with a show/hide switch
-• Around 25 notetaker vendors recognised out of the box
+• Around 50 notetaker bots recognised out of the box
 • Add your own name patterns, with a "Test a name" box
 • Settings page in light or dark theme
 

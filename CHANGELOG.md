@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 · 2026-12-18
+- Bot name list researched against vendor docs and IT block lists: about 50 patterns, up from about 25.
+- New generic patterns for bots named "… Agent", "… Scribe" or "… Copilot" (Sembly, Otter, Read AI, Clari).
+- Now caught: Notion AI, OtterPilot and OtterBot, Outreach's Kaia (exact name only), MindTickle, Jiminny, Salesloft, Wingman, Sybill, Dubber, Colibri, MeetRecord, Clovers, Spinach, Nyota, Nylas, Laxis, Wudpecker, BuildBetter and hal.ai.
+- Gong is now matched only as "Gong Recorder/Notetaker/AI" or "… by Gong", so people with the surname Gong are no longer hidden.
+
 ## 0.4.2 · 2026-12-18
 - When bot tiles are hidden, the remaining tiles are laid out again to fill the space instead of keeping their old spots. Only in a plain grid; presentation layouts are left alone.
 

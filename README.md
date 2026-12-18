@@ -15,7 +15,7 @@ You still know who's recording: a bot button with a count sits next to Meet's ow
 - **Hides or dims bot tiles.** Hide removes them from the grid; dim fades them out (hover to see them).
 - **Bot button in Meet's control bar** with a count badge and a popover listing each bot by name.
 - **Show bot tiles** switch in the popover, or `Alt+Shift+B` from anywhere in the call.
-- **Editable name patterns**: one regular expression per line, with about 25 known notetaker vendors built in, and a **Test a name** box to check a pattern.
+- **Editable name patterns**: one regular expression per line, with about 50 known notetaker bots built in, and a **Test a name** box to check a pattern.
 - **Settings page** that follows your light or dark theme and flags unsaved changes.
 - **Private by design**: no network requests, no analytics, no data leaves your browser. See [PRIVACY.md](PRIVACY.md).
 
