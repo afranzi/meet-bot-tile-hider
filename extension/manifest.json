@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "Bot Tile Hider for Google Meet",
+  "version": "0.4.0",
+  "description": "Hides AI notetaker and transcript bot tiles in Google Meet on your screen, with a bot button showing who's recording. Not affiliated with Google.",
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Bot Tile Hider: click for settings",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://meet.google.com/*"
+      ],
+      "js": [
+        "defaults.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "short_name": "Bot Tile Hider",
+  "homepage_url": "https://github.com/afranzi/meet-bot-tile-hider"
+}

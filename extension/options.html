@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Bot Tile Hider for Google Meet: settings</title>
+  <link rel="icon" href="icons/icon32.png">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8f9fa; --surface: #ffffff; --surface-2: #f1f3f4; --border: #dadce0;
+      --text: #202124; --muted: #5f6368; --accent: #FCB9B0; --on-accent: #0f0f0f;
+      --link: #1a73e8; --ok: #188038; --err: #d93025; --focus: #1a73e8;
+      --switch-off: #9aa0a6; --dirty-bg: #fce8e6; --dirty-fg: #c5221f; --dirty-bar: #e8453c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #202124; --surface: #2d2e31; --surface-2: #35363a; --border: #4a4c50;
+        --text: #e8eaed; --muted: #bdc1c6; --link: #8ab4f8; --ok: #81c995; --err: #f28b82;
+        --focus: #8ab4f8; --switch-off: #5f6368; --dirty-bg: rgba(242, 139, 130, .16); --dirty-fg: #f6aea9; --dirty-bar: #f28b82;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 "Google Sans", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 680px; margin: 0 auto; padding: 40px 20px 64px; }
+    header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+    .logo { width: 48px; height: 48px; flex: none; }
+    h1 { font-size: 22px; font-weight: 500; margin: 0; }
+    .version { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 12px; font-weight: 500; vertical-align: middle; }
+    .sub { color: var(--muted); margin: 2px 0 0; }
+    kbd { font: 12px ui-monospace, Menlo, Consolas, monospace; background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; }
+    section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px 20px; margin-bottom: 16px; }
+    section h2 { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 16px 0 4px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--border); }
+    section h2 + .row { border-top: 0; }
+    .row .label { font-weight: 500; }
+    .row .hint { color: var(--muted); font-size: 13px; }
+    /* switch */
+    .switch { position: relative; width: 40px; height: 22px; flex: none; }
+    .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+    .switch span { position: absolute; inset: 0; border-radius: 11px; background: var(--switch-off); transition: background .15s; pointer-events: none; }
+    .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+    .switch input:checked + span { background: var(--accent); }
+    .switch input:checked + span::after { left: 21px; }
+    .switch input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+    /* segmented control */
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; flex: none; }
+    .seg label { position: relative; }
+    .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .seg span { display: block; padding: 6px 16px; font-weight: 500; color: var(--muted); }
+    .seg input:checked + span { background: var(--accent); color: var(--on-accent); }
+    .seg input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: -2px; }
+    textarea { width: 100%; height: 300px; margin: 4px 0 8px; padding: 10px 12px; font: 12.5px/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; resize: vertical; }
+    input[type="text"] { width: 100%; padding: 9px 12px; font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; }
+    textarea:focus, input[type="text"]:focus { outline: 2px solid var(--focus); outline-offset: 0; border-color: transparent; }
+    #errors { color: var(--err); white-space: pre-wrap; font-size: 12.5px; }
+    #testResult { font-size: 13px; margin: 8px 0 16px; min-height: 20px; }
+    #testResult.yes { color: var(--ok); } #testResult.no { color: var(--muted); }
+    code { font: 12px ui-monospace, Menlo, Consolas, monospace; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+    .actions { position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; margin-top: 20px; padding: 14px 0; background: var(--bg); border-top: 1px solid transparent; }
+    .actions.dirty { border-top-color: var(--border); }
+    button:disabled { opacity: .45; cursor: default; }
+    #dirty { display: none; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--dirty-bg); color: var(--dirty-fg); font-size: 12.5px; font-weight: 500; }
+    #dirty::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dirty-bar); }
+    .actions.dirty #dirty { display: inline-flex; }
+    #discard { display: none; }
+    .actions.dirty #discard { display: inline-block; }
+    .changed { box-shadow: inset 3px 0 0 var(--dirty-bar); }
+    .row.changed { margin: 0 -20px; padding-left: 20px; padding-right: 20px; }
+    section.changed { box-shadow: inset 3px 0 0 var(--dirty-bar); }
+    section { transition: box-shadow .15s ease; }
+    .row { transition: box-shadow .15s ease; }
+    button { font: inherit; font-weight: 500; padding: 9px 18px; border-radius: 999px; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text); }
+    button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    #status { color: var(--ok); font-size: 13px; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <img class="logo" src="icons/icon128.png" alt="" width="48" height="48">
+    <div>
+      <h1>Bot Tile Hider <span class="version" id="version"></span></h1>
+      <p class="sub">Hides notetaker and transcript bot tiles in Google Meet, on your screen only. In a call, <kbd>Alt+Shift+B</kbd> shows or hides them.</p>
+      <p class="sub" style="font-size:12px">Open source · <a href="https://github.com/afranzi/meet-bot-tile-hider" style="color:var(--link)">GitHub</a> · Not affiliated with Google.</p>
+    </div>
+  </header>
+
+  <section>
+    <h2>Behaviour</h2>
+    <div class="row">
+      <div><div class="label" id="enabledLabel">Enabled</div><div class="hint">Turn the extension off without uninstalling it.</div></div>
+      <label class="switch"><input type="checkbox" id="enabled" aria-labelledby="enabledLabel"><span></span></label>
+    </div>
+    <div class="row">
+      <div><div class="label" id="modeLabel">Bot tiles</div><div class="hint">Dim keeps the grid layout. Hover a dimmed tile to see it.</div></div>
+      <div class="seg" role="radiogroup" aria-labelledby="modeLabel">
+        <label><input type="radio" name="mode" value="hide"><span>Hide</span></label>
+        <label><input type="radio" name="mode" value="dim"><span>Dim</span></label>
+      </div>
+    </div>
+    <div class="row">
+      <div><div class="label" id="indLabel">Bot button</div><div class="hint">A button with a count next to Meet's buttons, bottom right.</div></div>
+      <label class="switch"><input type="checkbox" id="showIndicator" aria-labelledby="indLabel"><span></span></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Bot name patterns</h2>
+    <p class="hint" style="margin: 0 0 4px">One case-insensitive regular expression per line, matched against each participant's name. Lines starting with <code>#</code> are comments.</p>
+    <label for="patterns" class="hint" style="position:absolute;left:-9999px">Patterns</label>
+    <textarea id="patterns" spellcheck="false"></textarea>
+    <div id="errors"></div>
+    <label for="testName" class="label" style="display:block;margin-top:8px">Test a name</label>
+    <input type="text" id="testName" placeholder="e.g. Fireflies.ai Notetaker" autocomplete="off">
+    <div id="testResult" aria-live="polite"></div>
+  </section>
+
+  <div class="actions">
+    <button class="primary" id="save" type="button" disabled>Save</button>
+    <button id="discard" type="button">Discard</button>
+    <button id="reset" type="button">Reset to defaults</button>
+    <span id="dirty" role="status">Unsaved changes</span>
+    <span id="status" aria-live="polite"></span>
+  </div>
+</main>
+<script src="defaults.js"></script>
+<script src="options.js"></script>
+</body>
+</html>
